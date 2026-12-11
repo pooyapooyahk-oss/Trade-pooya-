@@ -15,6 +15,8 @@ android.ndk = 25b
 android.archs = arm64-v8a
 android.accept_sdk_license = True
 android.build_tools_version = 33.0.2
+android.skip_update = True
+android.sdk_path = /usr/local/lib/android/sdk
 p4a.branch = develop
 
 [buildozer]
