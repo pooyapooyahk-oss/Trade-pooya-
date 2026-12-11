@@ -16,10 +16,15 @@ jobs:
         with:
           python-version: "3.10"
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev build-essential ccache
+          sudo apt-get install -y git zip unzip autoconf automake libtool libltdl-dev pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev build-essential ccache patchelf
 
       - name: Install Buildozer
         run: |
@@ -43,7 +48,18 @@ jobs:
       - name: Build APK
         run: |
           sed -i '/^\[app\]/a android.skip_update = True' buildozer.spec
-          buildozer -v android debug
+          buildozer -v android debug 2>&1 | tee build.log
+
+      - name: Show errors
+        if: failure()
+        run: |
+          grep -v '^#     ' build.log > clean.log
+          N=$(grep -n "Command failed" clean.log | head -1 | cut -d: -f1)
+          if [ -z "$N" ]; then
+            tail -n 100 clean.log
+          else
+            head -n "$N" clean.log | tail -n 80
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
