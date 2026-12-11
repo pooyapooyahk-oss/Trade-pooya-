@@ -47,6 +47,7 @@ jobs:
 
       - name: Build APK
         run: |
+          set -o pipefail
           sed -i '/^\[app\]/a android.skip_update = True' buildozer.spec
           buildozer -v android debug 2>&1 | tee build.log
 
@@ -60,6 +61,14 @@ jobs:
           else
             head -n "$N" clean.log | tail -n 80
           fi
+
+      - name: Save log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         with:
