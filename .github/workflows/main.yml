@@ -22,12 +22,13 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
 
       - name: Python packages
-        run: pip install buildozer "cython==0.29.36" virtualenv
+        run: pip install "buildozer==1.5.0" "cython==0.29.36" virtualenv
 
       - name: Install Android SDK build-tools
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;33.0.2" "platforms;android-33" "platform-tools"
+          ls $ANDROID_HOME/build-tools
 
       - name: Build APK
         run: buildozer -v android debug
