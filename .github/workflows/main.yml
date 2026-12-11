@@ -1,3 +1,7 @@
+      - name: Install Android SDK build-tools
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;33.0.2" "platforms;android-33" "platform-tools"
 name: Build APK
 on: [workflow_dispatch, push]
 jobs:
