@@ -24,11 +24,26 @@ jobs:
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
-          pip install git+https://github.com/kivy/buildozer.git "cython<3" virtualenv setuptools
+          pip install buildozer "cython<3" virtualenv setuptools
+
+      - name: Prepare Android SDK
+        run: |
+          set +o pipefail
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p $SDK/cmdline-tools $SDK/tools/bin
+          cd /tmp
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q commandlinetools-linux-11076708_latest.zip
+          mv cmdline-tools $SDK/cmdline-tools/latest
+          printf '#!/bin/bash\nexec %s/cmdline-tools/latest/bin/sdkmanager "$@"\n' "$SDK" > $SDK/tools/bin/sdkmanager
+          chmod +x $SDK/tools/bin/sdkmanager
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK --licenses > /dev/null
+          $SDK/tools/bin/sdkmanager --sdk_root=$SDK "platform-tools" "platforms;android-33" "build-tools;34.0.0"
 
       - name: Build APK
         run: |
-          yes | buildozer -v android debug
+          sed -i '/^\[app\]/a android.skip_update = True' buildozer.spec
+          buildozer -v android debug
 
       - uses: actions/upload-artifact@v4
         with:
